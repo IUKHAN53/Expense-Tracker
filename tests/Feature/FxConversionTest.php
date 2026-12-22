@@ -7,6 +7,7 @@ use App\Models\Entry;
 use App\Models\Receipt;
 use App\Models\SpendingList;
 use App\Models\User;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -125,5 +126,17 @@ class FxConversionTest extends TestCase
             (float) CurrencyRate::where('quote', 'PKR')->firstOrFail()->rate,
             0.01,
         );
+    }
+
+    public function test_scheduled_fx_refresh_runs_in_process(): void
+    {
+        Http::fake(['open.er-api.com/*' => Http::response(['result' => 'success', 'rates' => ['USD' => 1, 'PKR' => 280.5]])]);
+        $event = collect(app(Schedule::class)->events())->first(fn ($e) => $e->getSummaryForDisplay() === 'fx:refresh');
+
+        $event->run($this->app);
+
+        // A subprocess would miss the fake and this in-memory database.
+        $this->assertSame(0, $event->exitCode);
+        $this->assertDatabaseHas('currency_rates', ['base' => 'USD', 'quote' => 'PKR']);
     }
 }
