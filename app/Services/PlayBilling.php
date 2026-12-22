@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
+use Throwable;
 
 /**
  * Verifies Kharcha Pro subscriptions with the Google Play Developer API,
@@ -22,7 +23,11 @@ class PlayBilling
         return $path !== '' && is_readable($path);
     }
 
-    /** True when the purchase token is a currently active Pro subscription. */
+    /**
+     * True when the purchase token is a currently active Pro subscription.
+     *
+     * @throws RuntimeException when Google can't be asked; never cached, so the next try asks again.
+     */
     public function isActivePro(string $purchaseToken): bool
     {
         if (! $this->isConfigured()) {
@@ -32,10 +37,10 @@ class PlayBilling
         return Cache::remember('play-sub:'.hash('sha256', $purchaseToken), now()->addMinutes(30), function () use ($purchaseToken) {
             try {
                 $sub = $this->subscription($purchaseToken);
-            } catch (RuntimeException $e) {
+            } catch (Throwable $e) {
                 Log::warning('Play subscription check failed', ['error' => $e->getMessage()]);
 
-                return false;
+                throw new RuntimeException('Play subscription check failed.', 0, $e);
             }
 
             $productId = (string) config('services.google_play.product_id');

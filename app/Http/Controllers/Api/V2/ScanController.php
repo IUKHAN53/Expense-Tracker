@@ -7,6 +7,7 @@ use App\Services\GeminiService;
 use App\Services\PlayBilling;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -34,8 +35,17 @@ class ScanController extends Controller
         DB::table('scan_devices')->insertOrIgnore(['device_hash' => $hash, 'created_at' => now(), 'updated_at' => now()]);
         $device = DB::table('scan_devices')->where('device_hash', $hash)->first();
 
-        $pro = ! empty($data['purchase_token']) && $play->isActivePro($data['purchase_token']);
         $freeLeft = max(0, self::FREE_SCANS - $device->free_used);
+        try {
+            $pro = ! empty($data['purchase_token']) && $play->isActivePro($data['purchase_token']);
+        } catch (RuntimeException) {
+            // Google didn't answer: say so, rather than sending a paying user to the paywall.
+            return response()->json([
+                'code' => 'error',
+                'message' => 'Couldn’t confirm your Kharcha Pro subscription with Google right now. Try again in a minute.',
+                'free_left' => $freeLeft,
+            ], 503);
+        }
 
         if (! $pro && $freeLeft === 0) {
             return response()->json([

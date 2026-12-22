@@ -3,7 +3,9 @@
 namespace Tests\Feature;
 
 use App\Services\PlayBilling;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
+use RuntimeException;
 use Tests\TestCase;
 
 class PlayBillingTest extends TestCase
@@ -57,5 +59,31 @@ class PlayBillingTest extends TestCase
 
         $this->fakeSub([], 410);
         $this->assertFalse(app(PlayBilling::class)->isActivePro('tok-d'));
+    }
+
+    public function test_google_outage_throws_and_is_not_remembered_as_not_pro(): void
+    {
+        $active = ['subscriptionState' => 'SUBSCRIPTION_STATE_ACTIVE', 'lineItems' => [['productId' => 'kharcha_pro']]];
+        $calls = 0;
+        Http::fake([
+            'oauth2.googleapis.com/*' => Http::response(['access_token' => 'at']),
+            'androidpublisher.googleapis.com/*' => function () use (&$calls, $active) {
+                return match (++$calls) {
+                    1 => throw new ConnectionException('timed out'),
+                    2 => Http::response([], 500),
+                    default => Http::response($active),
+                };
+            },
+        ]);
+
+        foreach ([1, 2] as $_) {
+            try {
+                app(PlayBilling::class)->isActivePro('tok-e');
+                $this->fail('Expected the check to throw.');
+            } catch (RuntimeException $e) {
+                $this->assertSame('Play subscription check failed.', $e->getMessage());
+            }
+        }
+        $this->assertTrue(app(PlayBilling::class)->isActivePro('tok-e'));
     }
 }

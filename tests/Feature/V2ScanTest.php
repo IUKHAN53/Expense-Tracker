@@ -78,6 +78,18 @@ class V2ScanTest extends TestCase
         }
     }
 
+    public function test_unverifiable_subscription_is_not_sent_to_the_paywall(): void
+    {
+        $this->gemini->shouldNotReceive('parseReceipt');
+        $play = Mockery::mock(PlayBilling::class);
+        $play->shouldReceive('isActivePro')->andThrow(new RuntimeException('down'));
+        $this->app->instance(PlayBilling::class, $play);
+
+        $this->scan((string) Str::uuid(), ['purchase_token' => 'tok'])
+            ->assertStatus(503)->assertJsonPath('code', 'error')->assertJsonPath('free_left', 3);
+        $this->assertSame(0, (int) \DB::table('scan_devices')->value('free_used'));
+    }
+
     public function test_invalid_token_is_treated_as_free(): void
     {
         $this->gemini->shouldReceive('parseReceipt')->once()->andReturn($this->parsed());
