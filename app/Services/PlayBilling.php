@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +15,7 @@ use Throwable;
  */
 class PlayBilling
 {
-    private const ACTIVE = ['SUBSCRIPTION_STATE_ACTIVE', 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD'];
+    private const ACTIVE = ['ACTIVE', 'IN_GRACE_PERIOD'];
 
     public function isConfigured(): bool
     {
@@ -24,30 +25,58 @@ class PlayBilling
     }
 
     /**
-     * True when the purchase token is a currently active Pro subscription.
+     * True when the purchase token is a Pro subscription that is paid up right now.
      *
-     * @throws RuntimeException when Google can't be asked; never cached, so the next try asks again.
+     * @throws RuntimeException when Google can't be asked.
      */
     public function isActivePro(string $purchaseToken): bool
     {
-        if (! $this->isConfigured()) {
-            return false;
+        return $this->isConfigured() && $this->status($purchaseToken)['active'];
+    }
+
+    /**
+     * What Google says about a purchase token. Only "active" is remembered (30 minutes, or until it expires),
+     * so a payment that has just gone through counts straight away.
+     *
+     * @return array{active: bool, state: ?string, expires_at: ?string, test: bool} state is null for an unknown token
+     *
+     * @throws RuntimeException when Google can't be asked.
+     */
+    public function status(string $purchaseToken): array
+    {
+        $cacheKey = 'play-status:'.hash('sha256', $purchaseToken);
+        if ($known = Cache::get($cacheKey)) {
+            return $known;
         }
 
-        return Cache::remember('play-sub:'.hash('sha256', $purchaseToken), now()->addMinutes(30), function () use ($purchaseToken) {
-            try {
-                $sub = $this->subscription($purchaseToken);
-            } catch (Throwable $e) {
-                Log::warning('Play subscription check failed', ['error' => $e->getMessage()]);
-
-                throw new RuntimeException('Play subscription check failed.', 0, $e);
+        try {
+            if (! $this->isConfigured()) {
+                throw new RuntimeException('Google Play is not configured.');
             }
+            $sub = $this->subscription($purchaseToken);
+        } catch (Throwable $e) {
+            Log::warning('Play subscription check failed', ['error' => $e->getMessage()]);
 
-            $productId = (string) config('services.google_play.product_id');
-            $hasProduct = collect($sub['lineItems'] ?? [])->contains(fn ($li) => ($li['productId'] ?? null) === $productId);
+            throw new RuntimeException('Play subscription check failed.', 0, $e);
+        }
 
-            return $hasProduct && in_array($sub['subscriptionState'] ?? '', self::ACTIVE, true);
-        });
+        $item = collect($sub['lineItems'] ?? [])->firstWhere('productId', (string) config('services.google_play.product_id'));
+        $state = $item ? str_replace('SUBSCRIPTION_STATE_', '', (string) ($sub['subscriptionState'] ?? '')) : null;
+        $expires = isset($item['expiryTime']) ? Carbon::parse($item['expiryTime']) : null;
+
+        $status = [
+            // Cancelled means "won't renew": it's paid for, and stays on, until it expires.
+            'active' => in_array($state, self::ACTIVE, true) || ($state === 'CANCELED' && $expires?->isFuture()),
+            'state' => $state,
+            'expires_at' => $expires?->toIso8601ZuluString(),
+            'test' => isset($sub['testPurchase']),
+        ];
+        if ($status['active']) {
+            $until = now()->addMinutes(30);
+            Cache::put($cacheKey, $status, $expires?->isFuture() ? $until->min($expires) : $until);
+        }
+
+        return $status;
     }
 
     /** @return array<string,mixed> */

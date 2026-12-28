@@ -26,8 +26,8 @@ class ScanController extends Controller
             'device_id' => ['required', 'uuid'],
             'purchase_token' => ['nullable', 'string', 'max:1024'],
             'currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
-            'categories' => ['nullable', 'array', 'max:40'],
-            'categories.*' => ['string', 'max:40'],
+            'categories' => ['nullable', 'array', 'max:200'],
+            'categories.*' => ['string', 'max:100'],
         ]);
 
         // shortcut: a reinstall gets a new device_id and 3 more free scans; add Play Integrity if abused.

@@ -102,4 +102,12 @@ class V2ScanTest extends TestCase
     {
         $this->scan('not-a-uuid')->assertStatus(422)->assertJsonValidationErrors('device_id');
     }
+
+    public function test_the_full_category_tree_is_accepted(): void
+    {
+        $names = array_map(fn ($i) => "Category $i", range(1, 150));
+        $this->gemini->shouldReceive('parseReceipt')->once()->withArgs(fn ($path, $mime, $ccy, $cats) => $cats === $names)->andReturn($this->parsed());
+
+        $this->scan((string) Str::uuid(), ['categories' => $names])->assertOk();
+    }
 }

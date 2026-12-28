@@ -78,6 +78,7 @@ Rules:
   item named "Fuel" (or the fuel grade) with the total amount.
 - All numbers must be plain (no currency symbols, no thousands separators).
 - "amount" is the line total and is required for every item.
+- "suggested_category" is one name copied exactly from that list; pick the most specific one that fits.
 - If a field is unknown, use null. Never invent items that are not on the receipt.
 - Respond with the JSON object only, no markdown, no commentary.
 PROMPT;
@@ -88,7 +89,7 @@ PROMPT;
         )));
         $prompt = strtr($prompt, [
             '{CURRENCY}' => preg_match('/^[A-Z]{3}$/', $currency) ? $currency : 'PKR',
-            '{CATEGORIES}' => implode(' | ', array_slice($cats, 0, 40)),
+            '{CATEGORIES}' => implode(' | ', array_slice($cats, 0, 200)),
         ]);
 
         $data = $this->generate([

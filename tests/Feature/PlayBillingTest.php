@@ -86,4 +86,49 @@ class PlayBillingTest extends TestCase
         }
         $this->assertTrue(app(PlayBilling::class)->isActivePro('tok-e'));
     }
+
+    public function test_cancelled_subscription_stays_pro_until_it_expires(): void
+    {
+        $sub = fn (string $expiry) => ['subscriptionState' => 'SUBSCRIPTION_STATE_CANCELED', 'testPurchase' => [],
+            'lineItems' => [['productId' => 'kharcha_pro', 'expiryTime' => $expiry]]];
+
+        Http::fake([
+            'oauth2.googleapis.com/*' => Http::response(['access_token' => 'at']),
+            '*/tokens/paid-up' => Http::response($sub(now()->addMinutes(10)->toIso8601ZuluString())),
+            '*/tokens/over' => Http::response($sub('2026-12-22T09:00:00.123Z')),
+        ]);
+
+        $play = app(PlayBilling::class);
+        $this->assertTrue($play->isActivePro('paid-up'));
+        $this->assertSame(['active' => false, 'state' => 'CANCELED', 'expires_at' => '2026-12-22T09:00:00Z', 'test' => true], $play->status('over'));
+
+        // The remembered answer doesn't outlive the subscription.
+        $this->travel(11)->minutes();
+        $this->assertFalse($play->isActivePro('paid-up'));
+    }
+
+    public function test_not_active_is_asked_again_so_a_late_payment_counts(): void
+    {
+        $sub = fn (string $state) => ['subscriptionState' => "SUBSCRIPTION_STATE_$state", 'lineItems' => [['productId' => 'kharcha_pro']]];
+        Http::fake([
+            'oauth2.googleapis.com/*' => Http::response(['access_token' => 'at']),
+            'androidpublisher.googleapis.com/*' => Http::sequence()->push($sub('PENDING'))->push($sub('ACTIVE')),
+        ]);
+
+        $this->assertFalse(app(PlayBilling::class)->isActivePro('tok-f'));
+        $this->assertTrue(app(PlayBilling::class)->isActivePro('tok-f'));
+        $this->assertTrue(app(PlayBilling::class)->isActivePro('tok-f')); // remembered: the sequence is empty now
+    }
+
+    public function test_subscription_endpoint_explains_or_says_google_is_down(): void
+    {
+        $this->fakeSub(['subscriptionState' => 'SUBSCRIPTION_STATE_EXPIRED',
+            'lineItems' => [['productId' => 'kharcha_pro', 'expiryTime' => '2026-12-22T09:00:00Z']]]);
+        $this->postJson('/api/v2/subscription', ['purchase_token' => 'tok-g'])
+            ->assertOk()->assertExactJson(['active' => false, 'state' => 'EXPIRED', 'expires_at' => '2026-12-22T09:00:00Z', 'test' => false]);
+        $this->postJson('/api/v2/subscription', [])->assertStatus(422);
+
+        config(['services.google_play.key_path' => '']);
+        $this->postJson('/api/v2/subscription', ['purchase_token' => 'tok-h'])->assertStatus(503);
+    }
 }
