@@ -1,6 +1,6 @@
 @extends('marketing.layout', [
     'title' => 'Kharcha · Private household expense tracker',
-    'description' => 'Kharcha is a private household expense tracker for Android. No account, encrypted on your phone. Split bills, track fuel km/L, scan receipts. Free, with Kharcha Pro for unlimited scans.',
+    'description' => 'Kharcha is a private household expense tracker for Android. No account, encrypted on your phone. Split bills, track fuel km/L, scan receipts. Free, with Kharcha Pro for AI spending summaries and unlimited scans.',
     'active' => 'home',
 ])
 
@@ -205,7 +205,7 @@
         <article class="feature wide reveal">
             <p class="num">5</p>
             <h3 class="h3">Private by design. No account, no cloud.</h3>
-            <p>Your ledger is encrypted on your phone and never leaves it. No sign-up, no server copy, no ads, no trackers. Save an encrypted backup file whenever you like and restore it on a new phone.</p>
+            <p>Your ledger is encrypted on your phone and stays there. No sign-up, no server copy, no ads, no trackers. Save an encrypted backup file whenever you like and restore it on a new phone.</p>
         </article>
     </div>
 </section>
@@ -258,7 +258,7 @@
             <div>
                 <span class="tick" aria-hidden="true">{!! $tick !!}</span>
                 <h3 class="h3">No account, no tracking</h3>
-                <p>No sign-up, no analytics, no ads. Scanned photos are read and discarded, never stored.</p>
+                <p>No sign-up, no analytics, no ads. Scanned photos and AI summary totals are read and discarded, never stored.</p>
             </div>
             <div>
                 <span class="tick" aria-hidden="true">{!! $tick !!}</span>
@@ -273,8 +273,8 @@
 <section class="band wrap pricing-teaser" id="pricing-teaser">
     <div class="reveal">
         <p class="eyebrow" style="justify-content:center;">Pricing</p>
-        <h2 class="h2">Free to track. <span class="accent">Pro to scan.</span></h2>
-        <p class="lede" style="margin-left: auto; margin-right: auto; max-width: 52ch;">Entries, lists, splits, fuel and encrypted backups: free, no account. Pro adds unlimited receipt scanning, billed by Google Play with a 7-day free trial.</p>
+        <h2 class="h2">Free to track. <span class="accent">Pro for AI.</span></h2>
+        <p class="lede" style="margin-left: auto; margin-right: auto; max-width: 52ch;">Entries, lists, splits, fuel and encrypted backups: free, no account. Pro adds AI spending summaries and unlimited receipt scanning, billed by Google Play with a 7-day free trial.</p>
     </div>
 
     <div class="pricing-grid reveal">
@@ -296,6 +296,7 @@
             <p class="amount"><span class="cur">{{ $pricing['currency'] }}</span>{{ $pricing['yearly_display'] }}<span class="per">/year</span></p>
             <p class="blurb">Snap a bill instead of typing it. Save {{ $pricing['yearly_saving'] }}% against monthly.</p>
             <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--ink-soft); display: flex; flex-direction: column; gap: var(--s-2);">
+                <li>· <strong style="color: var(--ink);">AI summary</strong> with saving suggestions</li>
                 <li>· <strong style="color: var(--ink);">Unlimited</strong> receipt scans</li>
                 <li>· Edit and assign every item</li>
                 <li>· Petrol slips fill the refill form</li>
@@ -309,6 +310,7 @@
             <p class="amount"><span class="cur">{{ $pricing['currency'] }}</span>{{ $pricing['monthly_display'] }}<span class="per">/month</span></p>
             <p class="blurb">The same Pro, month to month. Cancel any time in Google Play.</p>
             <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px; color: var(--ink-soft); display: flex; flex-direction: column; gap: var(--s-2);">
+                <li>· <strong style="color: var(--ink);">AI summary</strong> with saving suggestions</li>
                 <li>· <strong style="color: var(--ink);">Unlimited</strong> receipt scans</li>
                 <li>· Everything in Free</li>
                 <li>· 7 days free</li>
@@ -330,7 +332,7 @@
     <div class="faq-list reveal" style="max-width: 760px;">
         <details>
             <summary>Is Kharcha really free? <span class="plus" aria-hidden="true">+</span></summary>
-            <p class="a">Yes. Entries, lists, splits, budgets, fuel tracking and encrypted backups are free with no time limit and no account. Kharcha Pro adds unlimited receipt scanning; everyone gets 3 scans to try it.</p>
+            <p class="a">Yes. Entries, lists, splits, budgets, fuel tracking and encrypted backups are free with no time limit and no account. Kharcha Pro adds AI spending summaries and unlimited receipt scanning; everyone gets 3 scans to try it.</p>
         </details>
         <details>
             <summary>Do I need an account? <span class="plus" aria-hidden="true">+</span></summary>
@@ -338,7 +340,7 @@
         </details>
         <details>
             <summary>Where is my data stored? <span class="plus" aria-hidden="true">+</span></summary>
-            <p class="a">Only on your phone, in a database encrypted with SQLCipher. The key stays in the Android Keystore. Nothing is synced to a server. When you scan a receipt, the photo is read by our server using Google Gemini and then discarded; see the <a href="/privacy" style="color: var(--accent-deep); text-decoration: underline;">privacy notice</a>.</p>
+            <p class="a">Only on your phone, in a database encrypted with SQLCipher. The key stays in the Android Keystore. Nothing is synced to a server. When you scan a receipt, the photo is read by our server using Google Gemini and then discarded. When you ask for an AI summary, only your category totals are sent, and they are discarded too; see the <a href="/privacy" style="color: var(--accent-deep); text-decoration: underline;">privacy notice</a>.</p>
         </details>
         <details>
             <summary>What if I change phones? <span class="plus" aria-hidden="true">+</span></summary>

@@ -161,7 +161,7 @@
         <article class="pillar">
             <p class="num">02</p>
             <h3>The free tier stays free.</h3>
-            <p>Unlimited entries, lists, splits, budgets, fuel tracking and encrypted backups, with no account and no card. Pro adds unlimited receipt scanning; it is not a paywall around the basics.</p>
+            <p>Unlimited entries, lists, splits, budgets, fuel tracking and encrypted backups, with no account and no card. Pro adds AI spending summaries and unlimited receipt scanning; it is not a paywall around the basics.</p>
         </article>
         <article class="pillar">
             <p class="num">03</p>

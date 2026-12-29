@@ -92,7 +92,7 @@
     <header class="legal-head reveal">
         <p class="eyebrow"><span class="line"></span> Privacy notice</p>
         <h1 class="display">Your data,<br><span class="accent">your ledger</span>.</h1>
-        <p class="legal-meta">Effective 9 November 2026 · Kharcha, Karachi, Pakistan</p>
+        <p class="legal-meta">Effective 29 December 2026 · Kharcha, Karachi, Pakistan</p>
     </header>
 
     <nav class="toc reveal" aria-label="Contents">
@@ -102,7 +102,7 @@
             <li><a href="#short">The short version</a></li>
             <li><a href="#app">What the app stores</a></li>
             <li><a href="#network">What leaves your phone</a></li>
-            <li><a href="#scan">Receipt scanning</a></li>
+            <li><a href="#scan">Receipt scanning and AI summary</a></li>
             <li><a href="#backups">Backups and exports</a></li>
             <li><a href="#legacy">Older versions and web accounts</a></li>
             <li><a href="#share">Who we share with</a></li>
@@ -121,7 +121,7 @@
 
         <section id="short">
             <h2>2. The short version</h2>
-            <p><strong>Kharcha 2.0 and later has no account.</strong> Everything you enter stays on your phone, in an encrypted database. We do not collect, receive, or see your ledger, and there are no analytics, ads, or trackers in the app. The one exception is receipt scanning, which you start yourself: the photo you scan is sent to be read and then discarded (section 5).</p>
+            <p><strong>Kharcha 2.0 and later has no account.</strong> Everything you enter stays on your phone, in an encrypted database. We do not collect, receive, or see your ledger, and there are no analytics, ads, or trackers in the app. The two exceptions are features you start yourself: receipt scanning, which sends the photo you scan, and the AI summary, which sends your category totals. Both are read and then discarded (section 5).</p>
         </section>
 
         <section id="app">
@@ -136,7 +136,7 @@
 
         <section id="network">
             <h2>4. What leaves your phone</h2>
-            <p><strong>Only what you scan.</strong> The app has no accounts, no sync, no analytics, no crash reporting and no ads. It goes online only when you scan a receipt or use Google Play billing.</p>
+            <p><strong>Only what you scan, and the totals you ask the AI to summarise.</strong> The app has no accounts, no sync, no analytics, no crash reporting and no ads. It goes online only when you scan a receipt, ask for an AI summary, use Google Play billing, or send totals to your own Home Assistant if you set that up.</p>
             <ul>
                 <li><strong>Google Play</strong>: installs and updates the app under Google's own privacy policy.</li>
                 <li><strong>Sharing the app</strong>: the "Share app" screen only opens Android's share sheet or the Play Store with a link to Kharcha.</li>
@@ -145,7 +145,7 @@
         </section>
 
         <section id="scan">
-            <h2>5. Receipt scanning</h2>
+            <h2>5. Receipt scanning and AI summary</h2>
             <p>When you scan a receipt, the app sends to our server (a VPS in Frankfurt, Germany, run by Hostinger), over HTTPS:</p>
             <ul>
                 <li><strong>The photo</strong> of the receipt you took or picked.</li>
@@ -154,6 +154,12 @@
                 <li><strong>Your Google Play purchase token</strong>, if you have Kharcha Pro, which we check with Google to confirm the subscription is active.</li>
             </ul>
             <p>Our server passes the photo to Google Gemini to read the items, returns the result to your phone, and discards the photo. We do not store receipt photos or their contents. Nothing is saved to your ledger until you review the items and tap Save.</p>
+            <p>When you ask for an <strong>AI summary</strong> (Kharcha Pro), the app sends to the same server, over HTTPS:</p>
+            <ul>
+                <li><strong>One month of totals</strong>: your category and subcategory names, how much and how often you spent in each, the same for the month before, your category budgets, your total income and your currency.</li>
+                <li><strong>Your Google Play purchase token</strong>, to confirm the subscription is active. We keep a one-way hash of it for up to a day to limit how many summaries are made.</li>
+            </ul>
+            <p>Item names, notes, list names and single expenses are not sent. Our server passes the totals, without the purchase token, to Google Gemini, returns the summary to your phone, and does not store either.</p>
         </section>
 
         <section id="backups">
@@ -170,7 +176,7 @@
 
         <section id="share">
             <h2>8. Who we share with</h2>
-            <p>For Kharcha 2.0: receipt photos go to Google Gemini only to be read, as a service provider acting for us. We keep no ledger data from the app.</p>
+            <p>For Kharcha 2.0: receipt photos and AI summary totals go to Google Gemini only to be read, as a service provider acting for us. We keep no ledger data from the app.</p>
             <p>For older accounts still on our server: only our hosting provider (Hostinger) as the operator of that machine, or Pakistani authorities if compelled by a valid court order (we have never received one).</p>
             <p><em>We do not sell, rent, or share your data with advertisers, ever.</em></p>
         </section>

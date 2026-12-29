@@ -122,7 +122,7 @@
 
         <section id="data">
             <h2>4. Your data</h2>
-            <p>Everything in your ledger remains <strong>yours</strong>, and it stays on your device. The only data we process is a receipt photo you choose to scan, which we read through Google Gemini and discard, as described in the <a href="/privacy">privacy notice</a>.</p>
+            <p>Everything in your ledger remains <strong>yours</strong>, and it stays on your device. The only data we process is a receipt photo you choose to scan, or the category totals you send for an AI summary, which we read through Google Gemini and discard, as described in the <a href="/privacy">privacy notice</a>.</p>
             <p>You can save an encrypted backup or export a CSV at any time.</p>
         </section>
 
@@ -143,12 +143,12 @@
 
         <section id="availability">
             <h2>7. Availability</h2>
-            <p>The app works offline. Receipt scanning needs our server and Google Gemini, which we aim to keep available but cannot guarantee; we do not offer credits for downtime.</p>
+            <p>The app works offline. Receipt scanning and AI summaries need our server and Google Gemini, which we aim to keep available but cannot guarantee; we do not offer credits for downtime.</p>
         </section>
 
         <section id="warranty">
             <h2>8. No warranty</h2>
-            <p>Kharcha is provided as is. We make no warranty that the AI scan will be 100% accurate; receipts vary, photos vary, models vary. <strong>Always review parsed receipts before saving them.</strong> Treat Kharcha's totals as your records of what you spent, not as legally binding accounting.</p>
+            <p>Kharcha is provided as is. We make no warranty that the AI scan will be 100% accurate; receipts vary, photos vary, models vary. <strong>Always review parsed receipts before saving them.</strong> AI summaries and suggestions can be wrong too, and are not financial advice. Treat Kharcha's totals as your records of what you spent, not as legally binding accounting.</p>
         </section>
 
         <section id="liability">

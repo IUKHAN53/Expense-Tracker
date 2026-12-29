@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Route;
 
 // Kharcha 2.x (standalone app, no accounts): receipt scan. Pro checked with Google Play.
 Route::post('v2/scan', \App\Http\Controllers\Api\V2\ScanController::class)->middleware('throttle:20,1');
+Route::post('v2/insights', \App\Http\Controllers\Api\V2\InsightsController::class)->middleware('throttle:10,1');
 Route::post('v2/subscription', \App\Http\Controllers\Api\V2\SubscriptionController::class)->middleware('throttle:20,1');
 
 // Public auth — no token required.

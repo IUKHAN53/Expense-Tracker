@@ -1,6 +1,6 @@
 @extends('marketing.layout', [
     'title' => 'Pricing · Kharcha',
-    'description' => 'Kharcha is free with no account. Kharcha Pro adds unlimited receipt scans for PKR 300 a month or PKR 2,500 a year, with a 7-day free trial, billed by Google Play.',
+    'description' => 'Kharcha is free with no account. Kharcha Pro adds AI spending summaries and unlimited receipt scans for PKR 300 a month or PKR 2,500 a year, with a 7-day free trial, billed by Google Play.',
     'active' => 'pricing',
 ])
 
@@ -287,8 +287,8 @@
 
 <section class="pricing-hero wrap">
     <p class="eyebrow rise" style="justify-content: center;"><span class="line"></span> Pricing in {{ $pricing['currency'] }}</p>
-    <h1 class="display rise d-1"><span class="roman">Free</span> <span class="accent">to use</span>,<br><span class="roman">Pro to scan</span>.</h1>
-    <p class="lede rise d-2" style="margin-top: var(--s-6);">Everything you type in is free, forever: entries, lists, splits, fuel and encrypted backups. Kharcha Pro adds unlimited receipt scanning. Subscriptions are handled by Google Play, so you can cancel any time from the Play Store.</p>
+    <h1 class="display rise d-1"><span class="roman">Free</span> <span class="accent">to use</span>,<br><span class="roman">Pro for AI</span>.</h1>
+    <p class="lede rise d-2" style="margin-top: var(--s-6);">Everything you type in is free, forever: entries, lists, splits, fuel and encrypted backups. Kharcha Pro adds AI spending summaries and unlimited receipt scanning. Subscriptions are handled by Google Play, so you can cancel any time from the Play Store.</p>
 
     {{-- Region switcher --}}
     <div class="region rise d-3" role="group" aria-label="Choose your country">
@@ -330,6 +330,7 @@
             <p class="per">per year, 7 days free, save {{ $pricing['yearly_saving'] }}%</p>
             <p class="blurb">Snap a bill instead of typing it. Every line item is read so you can check it and assign it to a list.</p>
             <ul>
+                <li><strong>AI summary</strong> of your month, with saving suggestions</li>
                 <li><strong>Unlimited</strong> receipt scans</li>
                 <li>Edit and assign every item before saving</li>
                 <li>Petrol slips fill in the refill form</li>
@@ -345,6 +346,7 @@
             <p class="per">per month, 7 days free</p>
             <p class="blurb">The same Pro, billed monthly. Cancel any time in Google Play and keep Pro until the period ends.</p>
             <ul>
+                <li><strong>AI summary</strong> of your month, with saving suggestions</li>
                 <li><strong>Unlimited</strong> receipt scans</li>
                 <li>Everything in Free</li>
                 <li>7-day free trial for new subscribers</li>
@@ -372,6 +374,7 @@
                 </tr>
             </thead>
             <tbody>
+                <tr><th scope="row">AI spending summary</th><td class="center dash"></td><td class="center check"></td></tr>
                 <tr><th scope="row">Receipt scans</th><td class="center">3 to try</td><td class="center">Unlimited</td></tr>
                 <tr><th scope="row">Entries, lists, categories</th><td class="center">Unlimited</td><td class="center">Unlimited</td></tr>
                 <tr><th scope="row">Split expenses</th><td class="check"></td><td class="check"></td></tr>
@@ -404,7 +407,7 @@
         </div>
         <div class="trust-item">
             <h4>Your data stays yours</h4>
-            <p>Your ledger lives encrypted on your phone. Scanned photos are read and discarded. Read the <a href="/privacy" style="color: var(--accent-deep); text-decoration: underline;">privacy notice</a> for the details.</p>
+            <p>Your ledger lives encrypted on your phone. Scanned photos and AI summary totals are read and discarded. Read the <a href="/privacy" style="color: var(--accent-deep); text-decoration: underline;">privacy notice</a> for the details.</p>
         </div>
     </div>
 </section>
@@ -447,7 +450,7 @@
 {{-- CTA --}}
 <section class="wrap" id="cta">
     <div class="reveal" style="text-align: center; padding: clamp(60px, 10vh, 120px) 0;">
-        <h2 class="h2">Track it free.<br><span class="accent">Scan it with Pro.</span></h2>
+        <h2 class="h2">Track it free.<br><span class="accent">Understand it with Pro.</span></h2>
         <p class="lede" style="margin: var(--s-6) auto var(--s-8); max-width: 48ch;">Install Kharcha, try three scans on your own receipts, and decide from there.</p>
         <a class="btn btn-primary" href="{{ $playUrl }}">
             Get it on Google Play

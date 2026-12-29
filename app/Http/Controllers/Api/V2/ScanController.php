@@ -26,7 +26,7 @@ class ScanController extends Controller
             'device_id' => ['required', 'uuid'],
             'purchase_token' => ['nullable', 'string', 'max:1024'],
             'currency' => ['nullable', 'string', 'regex:/^[A-Z]{3}$/'],
-            'categories' => ['nullable', 'array', 'max:200'],
+            'categories' => ['nullable', 'array', 'max:400'],
             'categories.*' => ['string', 'max:100'],
         ]);
 
