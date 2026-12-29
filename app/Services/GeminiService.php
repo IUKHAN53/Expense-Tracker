@@ -144,13 +144,14 @@ expense tracker. All amounts are in the given currency.
 
 - "days_elapsed" of "days_total" days of the month have passed. If they are equal the month is over.
 - "previous_total" and each category's "previous" cover the SAME number of days of the month before.
+- "vs_last_month" and "vs_budget" are already worked out for you, against "previous" and "budget".
 - "budget" is the category's limit for the whole month; null means none is set.
 - "income" is 0 when the user hasn't recorded any. Then don't mention income.
 - "count" is how many expenses were recorded.
 
 Return ONLY a JSON object with exactly this shape:
 {
-  "summary": "2 or 3 short sentences: what stands out this month",
+  "summary": "2 or 3 short sentences: the total against last month, then what stands out",
   "suggestions": [
     {"title": "short action, at most 6 words", "detail": "1 or 2 sentences with the figures behind it", "category": "category name copied exactly from the data, or null"}
   ]
@@ -158,7 +159,9 @@ Return ONLY a JSON object with exactly this shape:
 
 Rules:
 - Give 2 to 4 suggestions, most useful first. Each must follow from a figure in the data.
-- Use only numbers in the data, or simple sums, differences and percentages of them. Never invent a reason, a shop or an item.
+- Copy numbers from the data. Never calculate: every difference and percentage must come from "vs_last_month" or "vs_budget", and be described as what it is.
+- Never invent a reason, a shop or an item.
+- Each suggestion names something the user can do, not just "monitor" or "review". Don't make two suggestions about the same category.
 - Prefer realistic savings: categories over budget, sharp rises, many small purchases. Don't tell people to cut medicine, rent, school fees, insurance, loan payments, charity or savings.
 - Write amounts with the currency code and thousands separators, without decimals.
 - Plain, friendly, simple English. No blame. No investment, loan, tax or insurance advice.
@@ -166,6 +169,20 @@ Rules:
 
 DATA:
 PROMPT;
+
+        // The model gets percentages wrong when it works them out itself.
+        $versus = function (float $now, float $then, string $up, string $down) use ($figures): string {
+            $diff = round($now - $then);
+
+            return $diff == 0 ? 'the same' : ($diff > 0 ? $up : $down).' '.$figures['currency'].' '.number_format(abs($diff))
+                .($then > 0 ? ' ('.round(abs($diff) / $then * 100).'%)' : '');
+        };
+        $figures['vs_last_month'] = $versus($figures['total'], $figures['previous_total'], 'up', 'down');
+        foreach ($figures['categories'] as &$c) {
+            $c['vs_last_month'] = $versus($c['total'], $c['previous'], 'up', 'down');
+            $c['vs_budget'] = isset($c['budget']) ? $versus($c['total'], $c['budget'], 'over by', 'under by') : null;
+        }
+        unset($c);
 
         $data = $this->generate([['text' => $prompt."\n".json_encode($figures, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)]]);
 

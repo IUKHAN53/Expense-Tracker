@@ -60,6 +60,29 @@ class V2InsightsTest extends TestCase
         Http::assertSent(fn (Request $r) => str_contains($r->body(), 'Snacks & Drinks') && ! str_contains($r->body(), 'tok-secret'));
     }
 
+    public function test_changes_are_worked_out_before_the_ai_sees_them(): void
+    {
+        $this->pro(true);
+        $this->gemini(['summary' => 'Fine.', 'suggestions' => []]);
+        $row = fn ($name, $total, $previous, $budget) => compact('name', 'total', 'previous', 'budget') + ['count' => 1];
+
+        $this->ask(['categories' => [
+            $row('Eating Out', 21400, 9800, 12000), $row('Bills', 52000, 55000, 55000), $row('Pets', 900, 0, null), $row('Fuel', 500, 500, 500),
+        ]])->assertOk();
+
+        Http::assertSent(function (Request $r) {
+            $prompt = $r->data()['contents'][0]['parts'][0]['text'];
+            $sent = json_decode(substr($prompt, strrpos($prompt, "DATA:\n") + 6), true);
+            $this->assertSame('up PKR 1,000 (25%)', $sent['vs_last_month']);
+            $this->assertSame([
+                ['up PKR 11,600 (118%)', 'over by PKR 9,400 (78%)'], ['down PKR 3,000 (5%)', 'under by PKR 3,000 (5%)'],
+                ['up PKR 900', null], ['the same', 'the same'],
+            ], array_map(fn ($c) => [$c['vs_last_month'], $c['vs_budget']], $sent['categories']));
+
+            return true;
+        });
+    }
+
     public function test_without_pro_nothing_is_sent(): void
     {
         $this->pro(false);
